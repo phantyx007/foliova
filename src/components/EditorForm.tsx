@@ -1,6 +1,7 @@
 "use client";
 
 import { Portfolio } from "@/types/portfolio";
+import ProjectsEditor from "@/components/ProjectsEditor";
 
 type Props = {
     data: Portfolio;
@@ -79,6 +80,13 @@ export default function EditorForm({ data, onChange }: Props) {
                     }
                 />
             </label>
+
+            <hr className="border-neutral-300" />
+
+            <ProjectsEditor
+                projects={data.projects}
+                onChange={(projects) => set("projects", projects)}
+            />
         </div>
     );
 }
