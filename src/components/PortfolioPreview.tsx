@@ -11,17 +11,23 @@ const COLORS = ["#6366f1", "#10b981", "#f43f5e", "#f59e0b", "#0ea5e9"];
 
 type Status = "idle" | "loading" | "saving" | "saved" | "error";
 
-export default function PortfolioPreview({ initial }: { initial: Portfolio }) {
+type Props = {
+    initial: Portfolio;
+    userId: string;
+    onSignOut: () => void;
+};
+
+export default function PortfolioPreview({ initial, userId, onSignOut }: Props) {
     const [data, setData] = useState<Portfolio>(initial);
     const [status, setStatus] = useState<Status>("loading");
 
-    // Charger le portfolio enregistré (s'il existe)
+    // Charger MON portfolio (s'il existe)
     useEffect(() => {
         const load = async () => {
             const { data: row, error } = await supabase
                 .from("portfolios")
                 .select("data")
-                .eq("slug", initial.slug)
+                .eq("user_id", userId)
                 .maybeSingle();
 
             if (error) {
@@ -33,17 +39,20 @@ export default function PortfolioPreview({ initial }: { initial: Portfolio }) {
             setStatus("idle");
         };
         load();
-    }, [initial.slug]);
+    }, [userId]);
 
     // Enregistrer
     const save = async () => {
         setStatus("saving");
-        const { error } = await supabase
-            .from("portfolios")
-            .upsert(
-                { slug: data.slug, data, updated_at: new Date().toISOString() },
-                { onConflict: "slug" }
-            );
+        const { error } = await supabase.from("portfolios").upsert(
+            {
+                user_id: userId,
+                slug: data.slug,
+                data,
+                updated_at: new Date().toISOString(),
+            },
+            { onConflict: "user_id" }
+        );
 
         if (error) {
             console.error(error);
@@ -124,7 +133,7 @@ export default function PortfolioPreview({ initial }: { initial: Portfolio }) {
                     ))}
                 </div>
 
-                {/* Enregistrer */}
+                {/* Enregistrer + déconnexion */}
                 <div className="ml-auto flex items-center gap-3">
                     <span className="text-xs opacity-70">{statusText}</span>
                     <button
@@ -133,6 +142,12 @@ export default function PortfolioPreview({ initial }: { initial: Portfolio }) {
                         className="rounded-full bg-indigo-600 px-4 py-1.5 font-semibold text-white disabled:opacity-50"
                     >
                         Enregistrer
+                    </button>
+                    <button
+                        onClick={onSignOut}
+                        className="rounded-full bg-neutral-200 px-3 py-1.5 font-semibold"
+                    >
+                        Déconnexion
                     </button>
                 </div>
             </div>

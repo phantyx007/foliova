@@ -1,6 +1,5 @@
-import PortfolioPreview from "@/components/PortfolioPreview";
-import { demoPortfolio } from "@/data/demo";
+import AuthGate from "@/components/AuthGate";
 
 export default function Home() {
-  return <PortfolioPreview initial={demoPortfolio} />;
+  return <AuthGate />;
 }
