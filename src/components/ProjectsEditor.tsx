@@ -1,8 +1,10 @@
 "use client";
 
 import { Project } from "@/types/portfolio";
+import { ui, Lang } from "@/lib/i18n";
 
 type Props = {
+    lang: Lang;
     projects: Project[];
     onChange: (projects: Project[]) => void;
 };
@@ -10,7 +12,9 @@ type Props = {
 const inputClass =
     "w-full rounded-lg border border-neutral-300 bg-white px-3 py-2 text-sm text-neutral-900 outline-none focus:border-indigo-500";
 
-export default function ProjectsEditor({ projects, onChange }: Props) {
+export default function ProjectsEditor({ lang, projects, onChange }: Props) {
+    const u = ui[lang];
+
     const update = (id: string, changes: Partial<Project>) =>
         onChange(projects.map((p) => (p.id === id ? { ...p, ...changes } : p)));
 
@@ -21,8 +25,8 @@ export default function ProjectsEditor({ projects, onChange }: Props) {
             ...projects,
             {
                 id: crypto.randomUUID(),
-                title: "Nouveau projet",
-                description: "Décris ton projet ici.",
+                title: u.newProject,
+                description: u.newProjectDesc,
                 tags: [],
             },
         ]);
@@ -30,17 +34,17 @@ export default function ProjectsEditor({ projects, onChange }: Props) {
     return (
         <div className="space-y-4 text-neutral-900">
             <div className="flex items-center justify-between">
-                <h2 className="text-lg font-bold">Mes projets</h2>
+                <h2 className="text-lg font-bold">{u.myProjects}</h2>
                 <button
                     onClick={add}
                     className="rounded-full bg-neutral-900 px-3 py-1 text-sm font-semibold text-white"
                 >
-                    + Ajouter
+                    {u.add}
                 </button>
             </div>
 
             {projects.length === 0 && (
-                <p className="text-sm opacity-60">Aucun projet pour l'instant.</p>
+                <p className="text-sm opacity-60">{u.noProjects}</p>
             )}
 
             {projects.map((p, index) => (
@@ -50,18 +54,18 @@ export default function ProjectsEditor({ projects, onChange }: Props) {
                 >
                     <div className="flex items-center justify-between">
                         <span className="text-xs font-semibold opacity-60">
-                            Projet {index + 1}
+                            {u.project} {index + 1}
                         </span>
                         <button
                             onClick={() => remove(p.id)}
                             className="text-xs font-semibold text-red-600"
                         >
-                            Supprimer
+                            {u.remove}
                         </button>
                     </div>
 
                     <label className="block text-xs font-medium">
-                        Titre
+                        {u.projectTitle}
                         <input
                             className={inputClass}
                             value={p.title}
@@ -70,7 +74,7 @@ export default function ProjectsEditor({ projects, onChange }: Props) {
                     </label>
 
                     <label className="block text-xs font-medium">
-                        Description
+                        {u.description}
                         <textarea
                             rows={3}
                             className={inputClass}
@@ -80,7 +84,7 @@ export default function ProjectsEditor({ projects, onChange }: Props) {
                     </label>
 
                     <label className="block text-xs font-medium">
-                        Lien du projet
+                        {u.projectLink}
                         <input
                             className={inputClass}
                             placeholder="https://..."
@@ -90,7 +94,7 @@ export default function ProjectsEditor({ projects, onChange }: Props) {
                     </label>
 
                     <label className="block text-xs font-medium">
-                        Lien du code (GitHub)
+                        {u.codeLink}
                         <input
                             className={inputClass}
                             placeholder="https://github.com/..."
@@ -100,7 +104,7 @@ export default function ProjectsEditor({ projects, onChange }: Props) {
                     </label>
 
                     <label className="block text-xs font-medium">
-                        Tags (séparés par des virgules)
+                        {u.tagsField}
                         <input
                             className={inputClass}
                             value={p.tags.join(", ")}
