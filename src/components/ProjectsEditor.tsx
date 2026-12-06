@@ -6,21 +6,29 @@ import { ui, Lang } from "@/lib/i18n";
 type Props = {
     lang: Lang;
     projects: Project[];
+    maxProjects: number;
     onChange: (projects: Project[]) => void;
 };
 
 const inputClass =
     "w-full rounded-lg border border-neutral-300 bg-white px-3 py-2 text-sm text-neutral-900 outline-none focus:border-indigo-500";
 
-export default function ProjectsEditor({ lang, projects, onChange }: Props) {
+export default function ProjectsEditor({
+    lang,
+    projects,
+    maxProjects,
+    onChange,
+}: Props) {
     const u = ui[lang];
+    const limitReached = projects.length >= maxProjects;
 
     const update = (id: string, changes: Partial<Project>) =>
         onChange(projects.map((p) => (p.id === id ? { ...p, ...changes } : p)));
 
     const remove = (id: string) => onChange(projects.filter((p) => p.id !== id));
 
-    const add = () =>
+    const add = () => {
+        if (limitReached) return;
         onChange([
             ...projects,
             {
@@ -30,6 +38,7 @@ export default function ProjectsEditor({ lang, projects, onChange }: Props) {
                 tags: [],
             },
         ]);
+    };
 
     return (
         <div className="space-y-4 text-neutral-900">
@@ -37,11 +46,20 @@ export default function ProjectsEditor({ lang, projects, onChange }: Props) {
                 <h2 className="text-lg font-bold">{u.myProjects}</h2>
                 <button
                     onClick={add}
-                    className="rounded-full bg-neutral-900 px-3 py-1 text-sm font-semibold text-white"
+                    disabled={limitReached}
+                    className="rounded-full bg-neutral-900 px-3 py-1 text-sm font-semibold text-white disabled:opacity-40"
                 >
                     {u.add}
                 </button>
             </div>
+
+            <p className="text-xs opacity-60">
+                {projects.length} / {maxProjects}
+                {limitReached &&
+                    (lang === "fr"
+                        ? " · Limite atteinte (passe en Pro pour plus)"
+                        : " · Limit reached (go Pro for more)")}
+            </p>
 
             {projects.length === 0 && (
                 <p className="text-sm opacity-60">{u.noProjects}</p>

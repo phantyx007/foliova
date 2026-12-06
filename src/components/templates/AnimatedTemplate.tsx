@@ -3,13 +3,20 @@
 import { motion } from "framer-motion";
 import { Portfolio } from "@/types/portfolio";
 import { labels } from "@/lib/i18n";
+import Watermark from "@/components/Watermark";
 
 const fadeUp = {
     hidden: { opacity: 0, y: 30 },
     visible: { opacity: 1, y: 0 },
 };
 
-export default function AnimatedTemplate({ data }: { data: Portfolio }) {
+export default function AnimatedTemplate({
+    data,
+    watermark = false,
+}: {
+    data: Portfolio;
+    watermark?: boolean;
+}) {
     const color = data.theme.primaryColor;
     const dark = data.theme.mode === "dark";
     const t = labels[data.language];
@@ -220,6 +227,8 @@ export default function AnimatedTemplate({ data }: { data: Portfolio }) {
                     ))}
                 </motion.footer>
             </main>
+
+            {watermark && <Watermark lang={data.language} />}
         </div>
     );
 }

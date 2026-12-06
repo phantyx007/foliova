@@ -20,6 +20,8 @@ const text = {
         reserved: "Ce pseudo est réservé, choisis-en un autre.",
         taken: "Ce pseudo est déjà pris, choisis-en un autre.",
         error: "Une erreur est survenue (voir la console).",
+        animatedLocked:
+            "Le design animé est réservé au Pro. Passé en classique, clique de nouveau sur Publier.",
     },
     en: {
         title: "Publishing",
@@ -36,6 +38,8 @@ const text = {
         reserved: "This username is reserved, pick another one.",
         taken: "This username is already taken, pick another one.",
         error: "Something went wrong (see console).",
+        animatedLocked:
+            "The animated design is Pro only. Switched to classic, click Publish again.",
     },
 };
 
@@ -70,7 +74,11 @@ export default function PublishPanel({
     };
 
     const issueText =
-        issue === "short" || issue === "reserved" || issue === "taken" || issue === "error"
+        issue === "short" ||
+            issue === "reserved" ||
+            issue === "taken" ||
+            issue === "error" ||
+            issue === "animatedLocked"
             ? t[issue]
             : "";
 

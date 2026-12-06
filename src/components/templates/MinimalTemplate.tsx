@@ -1,7 +1,14 @@
 import { Portfolio } from "@/types/portfolio";
 import { labels } from "@/lib/i18n";
+import Watermark from "@/components/Watermark";
 
-export default function MinimalTemplate({ data }: { data: Portfolio }) {
+export default function MinimalTemplate({
+    data,
+    watermark = false,
+}: {
+    data: Portfolio;
+    watermark?: boolean;
+}) {
     const color = data.theme.primaryColor;
     const dark = data.theme.mode === "dark";
     const t = labels[data.language];
@@ -145,6 +152,8 @@ export default function MinimalTemplate({ data }: { data: Portfolio }) {
                     ))}
                 </footer>
             </main>
+
+            {watermark && <Watermark lang={data.language} />}
         </div>
     );
 }

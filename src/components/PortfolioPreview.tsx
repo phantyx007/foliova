@@ -5,9 +5,11 @@ import MinimalTemplate from "@/components/templates/MinimalTemplate";
 import AnimatedTemplate from "@/components/templates/AnimatedTemplate";
 import EditorForm from "@/components/EditorForm";
 import PublishPanel from "@/components/PublishPanel";
+import MagicMoment from "@/components/MagicMoment";
 import { supabase } from "@/lib/supabase";
 import { ui } from "@/lib/i18n";
 import { slugError } from "@/lib/slug";
+import { LIMITS, Plan } from "@/lib/plans";
 import { Portfolio } from "@/types/portfolio";
 
 const COLORS = ["#6366f1", "#10b981", "#f43f5e", "#f59e0b", "#0ea5e9"];
@@ -24,10 +26,12 @@ export default function PortfolioPreview({ initial, userId, onSignOut }: Props) 
     const [data, setData] = useState<Portfolio>(initial);
     const [published, setPublished] = useState(false);
     const [issue, setIssue] = useState("");
+    const [plan, setPlan] = useState<Plan>("free");
+    const [showMagic, setShowMagic] = useState(false);
     const [status, setStatus] = useState<Status>("loading");
     const u = ui[data.language];
 
-    // Charger MON portfolio (s'il existe)
+    // Charger MON portfolio, sa publication et mon plan
     useEffect(() => {
         const load = async () => {
             const { data: row, error } = await supabase
@@ -45,6 +49,14 @@ export default function PortfolioPreview({ initial, userId, onSignOut }: Props) 
                 setData(row.data as Portfolio);
                 setPublished(row.published as boolean);
             }
+
+            const { data: profile } = await supabase
+                .from("profiles")
+                .select("plan")
+                .eq("user_id", userId)
+                .maybeSingle();
+            if (profile?.plan === "pro") setPlan("pro");
+
             setStatus("idle");
         };
         load();
@@ -55,6 +67,20 @@ export default function PortfolioPreview({ initial, userId, onSignOut }: Props) 
         const problem = slugError(data.slug);
         if (problem) {
             setIssue(problem);
+            return;
+        }
+
+        // Le design animé ne peut pas être publié avec le plan gratuit
+        if (
+            nextPublished &&
+            !LIMITS[plan].animated &&
+            data.theme.template === "animated"
+        ) {
+            setData((d) => ({
+                ...d,
+                theme: { ...d.theme, template: "minimal", animations: false },
+            }));
+            setIssue("animatedLocked");
             return;
         }
 
@@ -82,6 +108,9 @@ export default function PortfolioPreview({ initial, userId, onSignOut }: Props) 
         setPublished(nextPublished);
         setStatus("saved");
         setTimeout(() => setStatus("idle"), 2000);
+
+        // Le moment magique : seulement à la première publication
+        if (nextPublished && !published) setShowMagic(true);
     };
 
     const save = () => persist(published);
@@ -121,6 +150,7 @@ export default function PortfolioPreview({ initial, userId, onSignOut }: Props) 
                             }`}
                     >
                         {u.animated}
+                        {!LIMITS[plan].animated && " 🔒"}
                     </button>
                 </div>
 
@@ -207,7 +237,11 @@ export default function PortfolioPreview({ initial, userId, onSignOut }: Props) 
                         issue={issue}
                         onToggle={togglePublish}
                     />
-                    <EditorForm data={data} onChange={setData} />
+                    <EditorForm
+                        data={data}
+                        maxProjects={LIMITS[plan].maxProjects}
+                        onChange={setData}
+                    />
                 </aside>
 
                 <div className="flex-1">
@@ -218,6 +252,15 @@ export default function PortfolioPreview({ initial, userId, onSignOut }: Props) 
                     )}
                 </div>
             </div>
+
+            {showMagic && (
+                <MagicMoment
+                    lang={data.language}
+                    url={`${window.location.origin}/${data.slug}`}
+                    showPro={plan === "free"}
+                    onClose={() => setShowMagic(false)}
+                />
+            )}
         </div>
     );
 }

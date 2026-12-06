@@ -8,13 +8,14 @@ import EducationEditor from "@/components/EducationEditor";
 
 type Props = {
     data: Portfolio;
+    maxProjects: number;
     onChange: (data: Portfolio) => void;
 };
 
 const inputClass =
     "w-full rounded-lg border border-neutral-300 bg-white px-3 py-2 text-sm text-neutral-900 outline-none focus:border-indigo-500";
 
-export default function EditorForm({ data, onChange }: Props) {
+export default function EditorForm({ data, maxProjects, onChange }: Props) {
     const u = ui[data.language];
     const set = <K extends keyof Portfolio>(key: K, value: Portfolio[K]) =>
         onChange({ ...data, [key]: value });
@@ -90,6 +91,7 @@ export default function EditorForm({ data, onChange }: Props) {
             <ProjectsEditor
                 lang={data.language}
                 projects={data.projects}
+                maxProjects={maxProjects}
                 onChange={(projects) => set("projects", projects)}
             />
 
