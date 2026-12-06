@@ -133,6 +133,21 @@ export default function PortfolioPreview({ initial, userId, onSignOut }: Props) 
                     ))}
                 </div>
 
+                {/* Langue du portfolio */}
+                <div className="flex items-center gap-2">
+                    <span className="font-semibold">Langue :</span>
+                    {(["fr", "en"] as const).map((l) => (
+                        <button
+                            key={l}
+                            onClick={() => setData((d) => ({ ...d, language: l }))}
+                            className={`rounded-full px-3 py-1 uppercase ${data.language === l ? "bg-neutral-900 text-white" : "bg-neutral-200"
+                                }`}
+                        >
+                            {l}
+                        </button>
+                    ))}
+                </div>
+
                 {/* Enregistrer + déconnexion */}
                 <div className="ml-auto flex items-center gap-3">
                     <span className="text-xs opacity-70">{statusText}</span>
@@ -154,7 +169,12 @@ export default function PortfolioPreview({ initial, userId, onSignOut }: Props) 
 
             {/* Formulaire + aperçu */}
             <div className="flex flex-col lg:flex-row">
-                <aside className="w-full border-b border-neutral-300 bg-neutral-50 lg:h-[calc(100vh-57px)] lg:w-80 lg:shrink-0 lg:overflow-y-auto lg:border-b-0 lg:border-r">
+                <aside
+                    spellCheck={false}
+                    autoCapitalize="off"
+                    autoCorrect="off"
+                    className="w-full border-b border-neutral-300 bg-neutral-50 lg:h-[calc(100vh-57px)] lg:w-80 lg:shrink-0 lg:overflow-y-auto lg:border-b-0 lg:border-r"
+                >
                     <EditorForm data={data} onChange={setData} />
                 </aside>
 

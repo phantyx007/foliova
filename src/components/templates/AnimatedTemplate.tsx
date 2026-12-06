@@ -2,6 +2,7 @@
 
 import { motion } from "framer-motion";
 import { Portfolio } from "@/types/portfolio";
+import { labels } from "@/lib/i18n";
 
 const fadeUp = {
     hidden: { opacity: 0, y: 30 },
@@ -11,6 +12,7 @@ const fadeUp = {
 export default function AnimatedTemplate({ data }: { data: Portfolio }) {
     const color = data.theme.primaryColor;
     const dark = data.theme.mode === "dark";
+    const t = labels[data.language];
 
     return (
         <div
@@ -61,7 +63,7 @@ export default function AnimatedTemplate({ data }: { data: Portfolio }) {
                                 className="rounded-full px-5 py-2 text-sm font-semibold text-white"
                                 style={{ backgroundColor: color }}
                             >
-                                Me contacter sur WhatsApp
+                                {t.whatsapp}
                             </motion.a>
                         )}
                         {data.contact.cvUrl && (
@@ -72,7 +74,7 @@ export default function AnimatedTemplate({ data }: { data: Portfolio }) {
                                 className="rounded-full border px-5 py-2 text-sm font-semibold"
                                 style={{ borderColor: color, color }}
                             >
-                                Télécharger mon CV
+                                {t.cv}
                             </motion.a>
                         )}
                     </motion.div>
@@ -87,7 +89,7 @@ export default function AnimatedTemplate({ data }: { data: Portfolio }) {
                     transition={{ staggerChildren: 0.08 }}
                 >
                     <motion.h2 variants={fadeUp} className="mb-4 text-2xl font-bold">
-                        Compétences
+                        {t.skills}
                     </motion.h2>
                     <div className="flex flex-wrap gap-2">
                         {data.skills.map((skill) => (
@@ -113,7 +115,7 @@ export default function AnimatedTemplate({ data }: { data: Portfolio }) {
                         viewport={{ once: true }}
                         className="mb-6 text-2xl font-bold"
                     >
-                        Projets
+                        {t.projects}
                     </motion.h2>
                     <div className="grid gap-6 sm:grid-cols-2">
                         {data.projects.map((p, i) => (
@@ -130,15 +132,15 @@ export default function AnimatedTemplate({ data }: { data: Portfolio }) {
                                 <h3 className="text-lg font-semibold">{p.title}</h3>
                                 <p className="mt-2 text-sm opacity-75">{p.description}</p>
                                 <div className="mt-3 flex flex-wrap gap-2">
-                                    {p.tags.map((t) => (
-                                        <span key={t} className="text-xs opacity-60">
-                                            #{t}
+                                    {p.tags.map((tag) => (
+                                        <span key={tag} className="text-xs opacity-60">
+                                            #{tag}
                                         </span>
                                     ))}
                                 </div>
                                 <div className="mt-4 flex gap-4 text-sm font-medium" style={{ color }}>
-                                    {p.link && <a href={p.link}>Voir le projet</a>}
-                                    {p.repoUrl && <a href={p.repoUrl}>Code</a>}
+                                    {p.link && <a href={p.link}>{t.viewProject}</a>}
+                                    {p.repoUrl && <a href={p.repoUrl}>{t.code}</a>}
                                 </div>
                             </motion.article>
                         ))}
@@ -154,7 +156,7 @@ export default function AnimatedTemplate({ data }: { data: Portfolio }) {
                         whileInView="visible"
                         viewport={{ once: true, margin: "-50px" }}
                     >
-                        <h2 className="mb-6 text-2xl font-bold">Expériences</h2>
+                        <h2 className="mb-6 text-2xl font-bold">{t.experiences}</h2>
                         <div className="space-y-6">
                             {data.experiences.map((e) => (
                                 <div key={e.id}>
@@ -162,7 +164,7 @@ export default function AnimatedTemplate({ data }: { data: Portfolio }) {
                                         {e.role} · {e.company}
                                     </h3>
                                     <p className="text-sm opacity-60">
-                                        {e.startDate} → {e.endDate ?? "En cours"}
+                                        {e.startDate} → {e.endDate ?? t.ongoing}
                                     </p>
                                     {e.description && (
                                         <p className="mt-1 text-sm opacity-80">{e.description}</p>
@@ -182,13 +184,13 @@ export default function AnimatedTemplate({ data }: { data: Portfolio }) {
                         whileInView="visible"
                         viewport={{ once: true, margin: "-50px" }}
                     >
-                        <h2 className="mb-6 text-2xl font-bold">Formation</h2>
+                        <h2 className="mb-6 text-2xl font-bold">{t.education}</h2>
                         <div className="space-y-4">
                             {data.education.map((ed) => (
                                 <div key={ed.id}>
                                     <h3 className="font-semibold">{ed.degree}</h3>
                                     <p className="text-sm opacity-60">
-                                        {ed.school} · {ed.startDate} → {ed.endDate ?? "En cours"}
+                                        {ed.school} · {ed.startDate} → {ed.endDate ?? t.ongoing}
                                     </p>
                                 </div>
                             ))}
