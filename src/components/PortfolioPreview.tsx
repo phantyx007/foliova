@@ -4,8 +4,10 @@ import { useEffect, useState } from "react";
 import MinimalTemplate from "@/components/templates/MinimalTemplate";
 import AnimatedTemplate from "@/components/templates/AnimatedTemplate";
 import EditorForm from "@/components/EditorForm";
+import PublishPanel from "@/components/PublishPanel";
 import { supabase } from "@/lib/supabase";
 import { ui } from "@/lib/i18n";
+import { slugError } from "@/lib/slug";
 import { Portfolio } from "@/types/portfolio";
 
 const COLORS = ["#6366f1", "#10b981", "#f43f5e", "#f59e0b", "#0ea5e9"];
@@ -20,6 +22,8 @@ type Props = {
 
 export default function PortfolioPreview({ initial, userId, onSignOut }: Props) {
     const [data, setData] = useState<Portfolio>(initial);
+    const [published, setPublished] = useState(false);
+    const [issue, setIssue] = useState("");
     const [status, setStatus] = useState<Status>("loading");
     const u = ui[data.language];
 
@@ -28,7 +32,7 @@ export default function PortfolioPreview({ initial, userId, onSignOut }: Props) 
         const load = async () => {
             const { data: row, error } = await supabase
                 .from("portfolios")
-                .select("data")
+                .select("data, published")
                 .eq("user_id", userId)
                 .maybeSingle();
 
@@ -37,20 +41,32 @@ export default function PortfolioPreview({ initial, userId, onSignOut }: Props) 
                 setStatus("error");
                 return;
             }
-            if (row) setData(row.data as Portfolio);
+            if (row) {
+                setData(row.data as Portfolio);
+                setPublished(row.published as boolean);
+            }
             setStatus("idle");
         };
         load();
     }, [userId]);
 
-    // Enregistrer
-    const save = async () => {
+    // Enregistrer (et publier / dépublier)
+    const persist = async (nextPublished: boolean) => {
+        const problem = slugError(data.slug);
+        if (problem) {
+            setIssue(problem);
+            return;
+        }
+
+        setIssue("");
         setStatus("saving");
+
         const { error } = await supabase.from("portfolios").upsert(
             {
                 user_id: userId,
                 slug: data.slug,
                 data,
+                published: nextPublished,
                 updated_at: new Date().toISOString(),
             },
             { onConflict: "user_id" }
@@ -58,18 +74,25 @@ export default function PortfolioPreview({ initial, userId, onSignOut }: Props) 
 
         if (error) {
             console.error(error);
+            setIssue(error.code === "23505" ? "taken" : "error");
             setStatus("error");
             return;
         }
+
+        setPublished(nextPublished);
         setStatus("saved");
         setTimeout(() => setStatus("idle"), 2000);
     };
+
+    const save = () => persist(published);
+    const togglePublish = () => persist(!published);
 
     const updateTheme = (changes: Partial<Portfolio["theme"]>) => {
         setData((d) => ({ ...d, theme: { ...d.theme, ...changes } }));
     };
 
     const isAnimated = data.theme.template === "animated";
+    const busy = status === "loading" || status === "saving";
 
     const statusText = {
         idle: "",
@@ -135,7 +158,6 @@ export default function PortfolioPreview({ initial, userId, onSignOut }: Props) 
                     ))}
                 </div>
 
-                {/* Langue du portfolio */}
                 <div className="flex items-center gap-2">
                     <span className="font-semibold">{u.language}</span>
                     {(["fr", "en"] as const).map((l) => (
@@ -150,12 +172,11 @@ export default function PortfolioPreview({ initial, userId, onSignOut }: Props) 
                     ))}
                 </div>
 
-                {/* Enregistrer + déconnexion */}
                 <div className="ml-auto flex items-center gap-3">
                     <span className="text-xs opacity-70">{statusText}</span>
                     <button
                         onClick={save}
-                        disabled={status === "loading" || status === "saving"}
+                        disabled={busy}
                         className="rounded-full bg-indigo-600 px-4 py-1.5 font-semibold text-white disabled:opacity-50"
                     >
                         {u.save}
@@ -169,7 +190,7 @@ export default function PortfolioPreview({ initial, userId, onSignOut }: Props) 
                 </div>
             </div>
 
-            {/* Formulaire + aperçu */}
+            {/* Panneau + formulaire + aperçu */}
             <div className="flex flex-col lg:flex-row">
                 <aside
                     spellCheck={false}
@@ -177,6 +198,15 @@ export default function PortfolioPreview({ initial, userId, onSignOut }: Props) 
                     autoCorrect="off"
                     className="w-full border-b border-neutral-300 bg-neutral-50 lg:h-[calc(100vh-57px)] lg:w-80 lg:shrink-0 lg:overflow-y-auto lg:border-b-0 lg:border-r"
                 >
+                    <PublishPanel
+                        lang={data.language}
+                        slug={data.slug}
+                        onSlugChange={(slug) => setData((d) => ({ ...d, slug }))}
+                        published={published}
+                        busy={busy}
+                        issue={issue}
+                        onToggle={togglePublish}
+                    />
                     <EditorForm data={data} onChange={setData} />
                 </aside>
 
