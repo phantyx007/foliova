@@ -4,7 +4,7 @@ import { useState } from "react";
 import MinimalTemplate from "@/components/templates/MinimalTemplate";
 import AnimatedTemplate from "@/components/templates/AnimatedTemplate";
 import { Portfolio } from "@/types/portfolio";
-
+import EditorForm from "@/components/EditorForm";
 const COLORS = ["#6366f1", "#10b981", "#f43f5e", "#f59e0b", "#0ea5e9"];
 
 export default function PortfolioPreview({ initial }: { initial: Portfolio }) {
@@ -76,12 +76,20 @@ export default function PortfolioPreview({ initial }: { initial: Portfolio }) {
                 </div>
             </div>
 
-            {/* Aperçu */}
-            {isAnimated ? (
-                <AnimatedTemplate key="animated" data={data} />
-            ) : (
-                <MinimalTemplate key="minimal" data={data} />
-            )}
+            {/* Formulaire + aperçu */}
+            <div className="flex flex-col lg:flex-row">
+                <aside className="w-full border-b border-neutral-300 bg-neutral-50 lg:h-[calc(100vh-57px)] lg:w-80 lg:shrink-0 lg:overflow-y-auto lg:border-b-0 lg:border-r">
+                    <EditorForm data={data} onChange={setData} />
+                </aside>
+
+                <div className="flex-1">
+                    {isAnimated ? (
+                        <AnimatedTemplate key="animated" data={data} />
+                    ) : (
+                        <MinimalTemplate key="minimal" data={data} />
+                    )}
+                </div>
+            </div>
         </div>
     );
 }
