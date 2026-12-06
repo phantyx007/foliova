@@ -1,14 +1,58 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import MinimalTemplate from "@/components/templates/MinimalTemplate";
 import AnimatedTemplate from "@/components/templates/AnimatedTemplate";
-import { Portfolio } from "@/types/portfolio";
 import EditorForm from "@/components/EditorForm";
+import { supabase } from "@/lib/supabase";
+import { Portfolio } from "@/types/portfolio";
+
 const COLORS = ["#6366f1", "#10b981", "#f43f5e", "#f59e0b", "#0ea5e9"];
+
+type Status = "idle" | "loading" | "saving" | "saved" | "error";
 
 export default function PortfolioPreview({ initial }: { initial: Portfolio }) {
     const [data, setData] = useState<Portfolio>(initial);
+    const [status, setStatus] = useState<Status>("loading");
+
+    // Charger le portfolio enregistré (s'il existe)
+    useEffect(() => {
+        const load = async () => {
+            const { data: row, error } = await supabase
+                .from("portfolios")
+                .select("data")
+                .eq("slug", initial.slug)
+                .maybeSingle();
+
+            if (error) {
+                console.error(error);
+                setStatus("error");
+                return;
+            }
+            if (row) setData(row.data as Portfolio);
+            setStatus("idle");
+        };
+        load();
+    }, [initial.slug]);
+
+    // Enregistrer
+    const save = async () => {
+        setStatus("saving");
+        const { error } = await supabase
+            .from("portfolios")
+            .upsert(
+                { slug: data.slug, data, updated_at: new Date().toISOString() },
+                { onConflict: "slug" }
+            );
+
+        if (error) {
+            console.error(error);
+            setStatus("error");
+            return;
+        }
+        setStatus("saved");
+        setTimeout(() => setStatus("idle"), 2000);
+    };
 
     const updateTheme = (changes: Partial<Portfolio["theme"]>) => {
         setData((d) => ({ ...d, theme: { ...d.theme, ...changes } }));
@@ -16,11 +60,18 @@ export default function PortfolioPreview({ initial }: { initial: Portfolio }) {
 
     const isAnimated = data.theme.template === "animated";
 
+    const statusText = {
+        idle: "",
+        loading: "Chargement…",
+        saving: "Enregistrement…",
+        saved: "Enregistré ✓",
+        error: "Erreur (voir la console)",
+    }[status];
+
     return (
         <div>
             {/* Barre de réglages */}
             <div className="sticky top-0 z-50 flex flex-wrap items-center gap-4 border-b border-neutral-300 bg-white/95 px-4 py-3 text-sm text-neutral-900 backdrop-blur">
-                {/* Animé ou non */}
                 <div className="flex items-center gap-2">
                     <span className="font-semibold">Design :</span>
                     <button
@@ -39,7 +90,6 @@ export default function PortfolioPreview({ initial }: { initial: Portfolio }) {
                     </button>
                 </div>
 
-                {/* Mode clair / sombre */}
                 <div className="flex items-center gap-2">
                     <span className="font-semibold">Mode :</span>
                     <button
@@ -58,7 +108,6 @@ export default function PortfolioPreview({ initial }: { initial: Portfolio }) {
                     </button>
                 </div>
 
-                {/* Couleurs */}
                 <div className="flex items-center gap-2">
                     <span className="font-semibold">Couleur :</span>
                     {COLORS.map((c) => (
@@ -73,6 +122,18 @@ export default function PortfolioPreview({ initial }: { initial: Portfolio }) {
                             }}
                         />
                     ))}
+                </div>
+
+                {/* Enregistrer */}
+                <div className="ml-auto flex items-center gap-3">
+                    <span className="text-xs opacity-70">{statusText}</span>
+                    <button
+                        onClick={save}
+                        disabled={status === "loading" || status === "saving"}
+                        className="rounded-full bg-indigo-600 px-4 py-1.5 font-semibold text-white disabled:opacity-50"
+                    >
+                        Enregistrer
+                    </button>
                 </div>
             </div>
 
