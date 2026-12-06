@@ -2,6 +2,8 @@
 
 import { Portfolio } from "@/types/portfolio";
 import ProjectsEditor from "@/components/ProjectsEditor";
+import ExperiencesEditor from "@/components/ExperiencesEditor";
+import EducationEditor from "@/components/EducationEditor";
 
 type Props = {
     data: Portfolio;
@@ -86,6 +88,20 @@ export default function EditorForm({ data, onChange }: Props) {
             <ProjectsEditor
                 projects={data.projects}
                 onChange={(projects) => set("projects", projects)}
+            />
+
+            <hr className="border-neutral-300" />
+
+            <ExperiencesEditor
+                experiences={data.experiences}
+                onChange={(experiences) => set("experiences", experiences)}
+            />
+
+            <hr className="border-neutral-300" />
+
+            <EducationEditor
+                education={data.education}
+                onChange={(education) => set("education", education)}
             />
         </div>
     );
