@@ -1,12 +1,9 @@
 import Link from "next/link";
-import { LIMITS, PLAN_ORDER } from "@/lib/plans";
-
-// ====== À PERSONNALISER ======
+import { LIMITS, PLAN_ORDER, formatPrice } from "@/lib/plans";
 const CONTACT = {
   whatsapp: "22893817476",
   email: "rioxconstant06@gmail.com",
 };
-// =============================
 
 const problems = [
   {
@@ -235,19 +232,26 @@ export default function Home() {
                     }`}
                 >
                   <h3 className="text-xl font-bold">{p.label}</h3>
-                  <p className="mt-1 text-sm text-neutral-400">{p.audience}</p>
-                  <p className="mt-4 text-2xl font-bold">
-                    {id === "free" ? "0 FCFA" : "Prix à venir"}
+                  <p className="mt-1 min-h-10 text-sm text-neutral-400">
+                    {p.audience}
                   </p>
+                  <p className="mt-4 text-3xl font-bold">
+                    {formatPrice(p.priceMonthly)}
+                  </p>
+                  {p.priceMonthly > 0 && (
+                    <p className="text-sm text-neutral-500">par mois</p>
+                  )}
                   <ul className="mt-5 flex-1 space-y-2 text-sm text-neutral-300">
                     <li>✓ Jusqu'à {p.maxProjects} projets</li>
                     <li>✓ Lien public à partager</li>
                     <li>
-                      {p.animated ? "✓ Designs animés" : "✗ Design classique uniquement"}
+                      {p.animated
+                        ? "✓ Designs animés"
+                        : "✗ Design classique uniquement"}
                     </li>
                     <li>
                       {p.watermark
-                        ? "✗ Mention « Fait avec Foliova »"
+                        ? "✗ Mention « Fait avec Foliova » affichée"
                         : "✓ Sans mention Foliova"}
                     </li>
                   </ul>
@@ -275,8 +279,8 @@ export default function Home() {
             })}
           </div>
           <p className="mt-8 text-center text-sm text-neutral-500">
-            Tu es une association ou une entreprise ? Écris-nous, on adaptera
-            l'offre à ton équipe.
+            Paiement par Mobile Money bientôt disponible. Tu es une association
+            ou une entreprise ? Écris-nous, on adaptera l'offre à ton équipe.
           </p>
         </section>
 
