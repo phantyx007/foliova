@@ -55,8 +55,9 @@ export default function PortfolioPreview({ initial, userId, onSignOut }: Props) 
                 .select("plan")
                 .eq("user_id", userId)
                 .maybeSingle();
-            if (profile?.plan === "pro") setPlan("pro");
-
+            if (profile?.plan && profile.plan in LIMITS) {
+                setPlan(profile.plan as Plan);
+            }
             setStatus("idle");
         };
         load();

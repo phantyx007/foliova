@@ -21,7 +21,7 @@ const text = {
         taken: "Ce pseudo est déjà pris, choisis-en un autre.",
         error: "Une erreur est survenue (voir la console).",
         animatedLocked:
-            "Le design animé est réservé au Pro. Passé en classique, clique de nouveau sur Publier.",
+            "Le design animé n'est pas inclus dans l'offre Gratuit. Passé en classique, clique de nouveau sur Publier.",
     },
     en: {
         title: "Publishing",
@@ -39,7 +39,7 @@ const text = {
         taken: "This username is already taken, pick another one.",
         error: "Something went wrong (see console).",
         animatedLocked:
-            "The animated design is Pro only. Switched to classic, click Publish again.",
+            "The animated design is not included in the Free plan. Switched to classic, click Publish again.",
     },
 };
 

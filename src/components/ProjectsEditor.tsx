@@ -57,8 +57,8 @@ export default function ProjectsEditor({
                 {projects.length} / {maxProjects}
                 {limitReached &&
                     (lang === "fr"
-                        ? " · Limite atteinte (passe en Pro pour plus)"
-                        : " · Limit reached (go Pro for more)")}
+                        ? " · Limite atteinte (passe à l'offre supérieure pour plus)"
+                        : " · Limit reached (upgrade your plan for more)")}
             </p>
 
             {projects.length === 0 && (

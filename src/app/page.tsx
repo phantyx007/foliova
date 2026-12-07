@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { LIMITS, PLAN_ORDER } from "@/lib/plans";
 
 // ====== À PERSONNALISER ======
 const CONTACT = {
@@ -216,53 +217,67 @@ export default function Home() {
         </section>
 
         {/* Prix */}
-        <section id="prix" className="mx-auto max-w-4xl scroll-mt-20 px-6 py-20">
-          <SectionTitle title="Des prix simples" subtitle="Commence gratuitement, passe en Pro quand tu en as besoin." />
-          <div className="grid gap-6 md:grid-cols-2">
-            <div className="rounded-2xl border border-white/10 bg-white/5 p-8">
-              <h3 className="text-xl font-bold">Gratuit</h3>
-              <p className="mt-2 text-3xl font-bold">0 FCFA</p>
-              <ul className="mt-6 space-y-2 text-sm text-neutral-300">
-                <li>✓ Éditeur avec aperçu en direct</li>
-                <li>✓ Modèles par métier</li>
-                <li>✓ Design classique</li>
-                <li>✓ Lien public à partager</li>
-              </ul>
-              <Link
-                href="/app"
-                className="mt-8 block rounded-full bg-white/10 py-3 text-center font-semibold hover:bg-white/20"
-              >
-                Commencer gratuitement
-              </Link>
-            </div>
-
-            <div className="rounded-2xl border-2 border-indigo-500 bg-indigo-500/10 p-8">
-              <div className="flex items-center justify-between">
-                <h3 className="text-xl font-bold">Pro</h3>
-                <span className="rounded-full bg-indigo-600 px-3 py-1 text-xs font-semibold">
-                  Bientôt
-                </span>
-              </div>
-              <p className="mt-2 text-3xl font-bold">Prix à venir</p>
-              <ul className="mt-6 space-y-2 text-sm text-neutral-300">
-                <li>✓ Tout le plan Gratuit</li>
-                <li>✓ Designs animés</li>
-                <li>✓ Sans mention « Fait avec Foliova »</li>
-                <li>✓ Domaine personnalisé</li>
-                <li>✓ Paiement par Mobile Money</li>
-              </ul>
-              <a
-                href={`https://wa.me/${CONTACT.whatsapp}?text=${encodeURIComponent(
-                  "Bonjour, je veux être prévenu du lancement de Foliova Pro."
-                )}`}
-                target="_blank"
-                rel="noreferrer"
-                className="mt-8 block rounded-full bg-indigo-600 py-3 text-center font-semibold hover:bg-indigo-500"
-              >
-                Être prévenu du lancement
-              </a>
-            </div>
+        <section id="prix" className="mx-auto max-w-6xl scroll-mt-20 px-6 py-20">
+          <SectionTitle
+            title="Une offre pour chaque besoin"
+            subtitle="Commence gratuitement, passe à l'offre supérieure quand tu en as besoin."
+          />
+          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+            {PLAN_ORDER.map((id) => {
+              const p = LIMITS[id];
+              const highlight = id === "pro";
+              return (
+                <div
+                  key={id}
+                  className={`flex flex-col rounded-2xl p-6 ${highlight
+                      ? "border-2 border-indigo-500 bg-indigo-500/10"
+                      : "border border-white/10 bg-white/5"
+                    }`}
+                >
+                  <h3 className="text-xl font-bold">{p.label}</h3>
+                  <p className="mt-1 text-sm text-neutral-400">{p.audience}</p>
+                  <p className="mt-4 text-2xl font-bold">
+                    {id === "free" ? "0 FCFA" : "Prix à venir"}
+                  </p>
+                  <ul className="mt-5 flex-1 space-y-2 text-sm text-neutral-300">
+                    <li>✓ Jusqu'à {p.maxProjects} projets</li>
+                    <li>✓ Lien public à partager</li>
+                    <li>
+                      {p.animated ? "✓ Designs animés" : "✗ Design classique uniquement"}
+                    </li>
+                    <li>
+                      {p.watermark
+                        ? "✗ Mention « Fait avec Foliova »"
+                        : "✓ Sans mention Foliova"}
+                    </li>
+                  </ul>
+                  {id === "free" ? (
+                    <Link
+                      href="/app"
+                      className="mt-6 block rounded-full bg-white/10 py-3 text-center font-semibold hover:bg-white/20"
+                    >
+                      Commencer gratuitement
+                    </Link>
+                  ) : (
+                    <a
+                      href={`https://wa.me/${CONTACT.whatsapp}?text=${encodeURIComponent(
+                        `Bonjour, je veux être prévenu du lancement de l'offre ${p.label}.`
+                      )}`}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="mt-6 block rounded-full bg-indigo-600 py-3 text-center font-semibold hover:bg-indigo-500"
+                    >
+                      Être prévenu
+                    </a>
+                  )}
+                </div>
+              );
+            })}
           </div>
+          <p className="mt-8 text-center text-sm text-neutral-500">
+            Tu es une association ou une entreprise ? Écris-nous, on adaptera
+            l'offre à ton équipe.
+          </p>
         </section>
 
         {/* FAQ */}

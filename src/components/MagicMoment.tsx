@@ -13,10 +13,11 @@ const text = {
         share: "Partager sur WhatsApp",
         shareMsg: "Voici mon portfolio :",
         open: "Voir mon portfolio",
-        proTitle: "Passe en Pro",
-        proText: "Designs animés, sans mention Foliova, jusqu'à 50 projets.",
-        proBtn: "Je veux passer Pro",
-        proMsg: "Bonjour, je veux passer Foliova Pro.",
+        proTitle: "Passe à l'offre supérieure",
+        proText:
+            "Designs animés, plus de projets et sans mention Foliova selon l'offre.",
+        proBtn: "Voir les offres",
+        proMsg: "Bonjour, je veux passer à une offre Foliova.",
         close: "Plus tard",
     },
     en: {
@@ -27,10 +28,11 @@ const text = {
         share: "Share on WhatsApp",
         shareMsg: "Here is my portfolio:",
         open: "View my portfolio",
-        proTitle: "Go Pro",
-        proText: "Animated designs, no Foliova badge, up to 50 projects.",
-        proBtn: "I want to go Pro",
-        proMsg: "Hello, I want to get Foliova Pro.",
+        proTitle: "Upgrade your plan",
+        proText:
+            "Animated designs, more projects and no Foliova badge, depending on the plan.",
+        proBtn: "See the plans",
+        proMsg: "Hello, I want to upgrade my Foliova plan.",
         close: "Later",
     },
 };
